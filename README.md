@@ -7,13 +7,13 @@ Ce fichier contient des fonctions qui servent à calculer des informations sur l
 
 ### Les bases utilisées dans le fichier
 
-- Une **fonction** est une petite machine qui reçoit des informations, fait un travail, puis donne parfois un résultat. Par exemple, `cagnotte(membres, mois)` reçoit une liste de membres et un numéro de mois.
-- Une **liste** contient plusieurs éléments. Ici, `membres` est la liste des personnes du groupe.
-- Une **variable** donne un nom à une information. Par exemple, `mois` représente le numéro du mois.
+- Une [fonction](https://docs.python.org/fr/3/tutorial/controlflow.html#defining-functions) est une petite machine qui reçoit des informations, fait un travail, puis donne parfois un résultat. Par exemple, `cagnotte(membres, mois)` reçoit une liste de membres et un numéro de mois.
+- Une [liste](https://docs.python.org/fr/3/tutorial/introduction.html#lists) contient plusieurs éléments. Ici, `membres` est la liste des personnes du groupe.
+- Une [variable](https://docs.python.org/fr/3/tutorial/introduction.html) donne un nom à une information. Par exemple, `mois` représente le numéro du mois.
 - `m` est une variable utilisée pour représenter un membre pendant que le programme parcourt une liste.
-- `True` signifie « oui » ou « vrai », tandis que `False` signifie « non » ou « faux ».
-- `len(membres)` donne le nombre de membres dans la liste.
-- `%` est l’opérateur modulo : il donne le reste d’une division. Par exemple, `7 % 6` vaut `1`.
+- [`True` et `False`](https://docs.python.org/fr/3/library/stdtypes.html#boolean-values) représentent respectivement « oui » ou « vrai » et « non » ou « faux ».
+- [`len(membres)`](https://docs.python.org/fr/3/library/functions.html#len) donne le nombre de membres dans la liste.
+- [`%` est l’opérateur modulo](https://www.w3schools.com/python/python_operators.asp) : il donne le reste d’une division. Par exemple, `7 % 6` vaut `1`.
 
 Le fichier commence par cette ligne :
 
@@ -22,6 +22,9 @@ from membre import COTISATION
 ```
 
 Elle demande à Python d’utiliser la constante `COTISATION` définie dans le fichier `membre.py`. Pour l'instant, cette constante vaut `5000`. Les montants calculés sont donc exprimés en unités de ce projet.
+
+- Approfondir les [imports de modules](https://docs.python.org/fr/3/tutorial/modules.html)
+- Approfondir les [constantes et les variables](https://docs.python.org/fr/3/tutorial/introduction.html)
 
 ### Vérifier qu’un mois est valide
 
@@ -37,11 +40,17 @@ if type(mois) is not int or not 1 <= mois <= 6:
 
 Cette condition signifie : « si `mois` n'est pas un entier, ou s'il est inférieur à 1 ou supérieur à 6, alors il y a une erreur ».
 
+- Approfondir les [conditions `if`/`else`](https://docs.python.org/fr/3/tutorial/controlflow.html#if-statements)
+- Voir les [opérations sur les nombres](https://www.w3schools.com/python/python_operators.asp)
+
 ```python
 raise ValueError("Le mois doit être un entier compris entre 1 et 6.")
 ```
 
 Cette ligne interrompt le programme avec un message d'erreur. Une valeur telle que `-2`, `8`, `2.5` ou `"3"` sera refusée.
+
+- Pour comprendre [`raise`](https://docs.python.org/fr/3/reference/simple_stmts.html#the-raise-statement) et les exceptions
+- Pour connaître [`ValueError`](https://docs.python.org/fr/3/library/exceptions.html#ValueError)
 
 Toutes les autres fonctions appellent `verifier_mois(mois)` avant de faire leurs calculs.
 
@@ -62,8 +71,11 @@ On peut lire cette ligne ainsi :
 1. Pour chaque membre `m` de la liste `membres`, on appelle `m.a_paye(mois)`.
 2. Cette méthode donne `True` lorsque le membre a payé et `False` lorsqu'il n'a pas payé.
 3. Dans une addition, Python considère `True` comme `1` et `False` comme `0`.
-4. `sum(...)` additionne donc tous les paiements effectués.
+4. [`sum(...)`](https://docs.python.org/fr/3/library/functions.html#sum) additionne donc tous les paiements effectués.
 5. Le résultat est multiplié par `COTISATION`.
+
+- Approfondir les [types booléens](https://docs.python.org/fr/3/library/stdtypes.html#boolean-values)
+- Voir les autres [fonctions intégrées de Python](https://docs.python.org/fr/3/library/functions.html)
 
 Si 3 membres ont payé une cotisation de 5000, le calcul est :
 
@@ -109,7 +121,12 @@ Cette fonction construit un dictionnaire. Un dictionnaire associe une clé à un
 {m.nom: m.dette(dernier_mois) for m in membres}
 ```
 
-Cette écriture est une compréhension de dictionnaire : elle crée une ligne pour chaque membre.
+Cette écriture est une [compréhension de dictionnaire](https://docs.python.org/fr/3/tutorial/datastructures.html#dictionaries) : elle crée une ligne pour chaque membre.
+
+Pour approfondir :
+
+- [Comprendre les dictionnaires](https://www.w3schools.com/python/python_dictionaries.asp)
+- [Les dictionnaires dans la documentation Python](https://docs.python.org/fr/3/tutorial/datastructures.html#dictionaries)
 
 Par exemple, avec des noms fictifs, le résultat pourrait ressembler à :
 
@@ -135,9 +152,9 @@ Cette fonction cherche le membre ayant la dette la plus élevée.
 membre = max(membres, key=lambda m: m.dette(dernier_mois))
 ```
 
-`max(...)` cherche la valeur la plus grande dans une liste. Ici, `key=lambda m: ...` explique à Python quoi comparer : pour chaque membre `m`, il faut comparer `m.dette(dernier_mois)`.
+[`max(...)`](https://docs.python.org/fr/3/library/functions.html#max) cherche la valeur la plus grande dans une liste. Ici, `key=lambda m: ...` explique à Python quoi comparer : pour chaque membre `m`, il faut comparer `m.dette(dernier_mois)`.
 
-Un `lambda` est une petite fonction écrite sur une seule ligne. Elle est utilisée uniquement pour cette recherche.
+Un [`lambda`](https://docs.python.org/fr/3/tutorial/controlflow.html#lambda-expressions) est une petite fonction écrite sur une seule ligne. Elle est utilisée uniquement pour cette recherche.
 
 Enfin :
 
