@@ -28,11 +28,26 @@ class Membre:
         return "membre"
     
     def description(self):
-        return f"self.nom (self.telephone) -self.role()"
+        return f"self.nom self.telephone self.role()"
 
+    def nb_retards(self, dernier_mois):
+        nombre= 0
+        for mois in range (1, dernier_mois +1):
+         if self.a_paye(mois) and self.paiments[mois] > JOUR_LIMITE:
+             nombre = nombre + 1
+        return nombre
+
+    def penalite_par_retards(sef):
+        return PENALITE
     
   
+class Responsable(Membre):
+    def role(self):
+        return "responsable"
 
+    def penalite_par_retard(self):
+        return 0
+    
 
     
     
