@@ -2,7 +2,7 @@ from membre import COTISATION
 
 def verifier_mois(mois):
     # Verifie si le mois est un entier compris entre 1 et 6
-    # si non leve une exception ValueError
+    # si non leve une exception ValueError sera lance
     if type(mois) is not int or not 1 <= mois <= 6:
         raise ValueError("Le mois doit être un entier compris entre 1 et 6.")
 
