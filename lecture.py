@@ -1,6 +1,6 @@
 
 # lecture.py
-
+import re
 from datetime import date
 
 # Cette fonction fait le chargement des membres et retorune la liste des membres dans l'ordre du fichier
@@ -40,7 +40,7 @@ def charger_membres(chemin):
 def analyser_ligne(ligne, membres_par_nom):
     
     #Suppression des espaces au début et à la fin
-    champs = [ligne.strip() for ligne in champs]
+    champs = [champ.strip() for champ in ligne.strip().split(";")]
 
     #V1 : La ligne doit contenir exactement 3 champs *********************************
     if len(champs) != 3:
