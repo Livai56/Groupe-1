@@ -1,7 +1,7 @@
-
 # lecture.py
 import re
 from datetime import date
+from erreur import *
 
 # Cette fonction fait le chargement des membres et retorune la liste des membres dans l'ordre du fichier
 def charger_membres(chemin):
@@ -9,6 +9,9 @@ def charger_membres(chemin):
     membres = []
     #ouvrir le chemin du fichier
     with open(chemin, "r", encoding="utf-8") as fichier:
+        
+        #sauter la première ligne d'entête
+        next(fichier)
         #parcourir le fichier ligne par ligne 
         for ligne in fichier:
 
@@ -21,12 +24,12 @@ def charger_membres(chemin):
 
             nom = donnees[0]
             telephone = donnees[1]
-            role = donnees[2]
+            
 
             if role.lower() == "responsable":
-               membre = Responsable(nom, telephone, role)
+               membre = Responsable(nom, telephone)
             else:
-               membre = Membre(nom, telephone, role)
+               membre = Membre(nom, telephone)
 
             membres.append(membre)
 
