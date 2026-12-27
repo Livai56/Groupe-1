@@ -1,145 +1,121 @@
-# lecture.py
-import re
+"""Lecture des fichiers CSV et verification des cotisations."""
+
 from datetime import date
-from erreurs import *
-from membre import *
 
-# Cette fonction fait le chargement des membres et retorune la liste des membres dans l'ordre du fichier
+from erreurs import (
+    TontineError,
+    LigneInvalideError,
+    DateInvalideError,
+    MembreInconnuError,
+    MontantInvalideError,
+)
+from membre import Membre, Responsable, COTISATION
+
+
 def charger_membres(chemin):
-    
+    """Lit les membres du fichier et renvoie une liste d'objets Membre."""
     membres = []
-    #ouvrir le chemin du fichier
-    with open(chemin, "r", encoding="utf-8") as fichier:
-        
-        #sauter la première ligne d'entête
-        next(fichier)
-        #parcourir le fichier ligne par ligne 
+
+    with open(chemin, encoding="utf-8") as fichier:
+        # La premiere ligne contient les titres des colonnes.
+        next(fichier, None)
+
         for ligne in fichier:
-
-            ligne = ligne.strip()
-
-            if not ligne:
+            if not ligne.strip():
                 continue
 
-            donnees = ligne.split(";")
-
-            nom = donnees[0]
-            telephone = donnees[1]
-            role = donnees[2]
+            # Le point-virgule separe les trois informations de la ligne.
+            champs = []
+            morceaux = ligne.rstrip("\n").split(";")
+            for morceau in morceaux:
+                champs.append(morceau.strip())
+            nom, telephone, role = champs
 
             if role.lower() == "responsable":
-               membre = Responsable(nom, telephone)
+                nouveau_membre = Responsable(nom, telephone)
             else:
-               membre = Membre(nom, telephone)
+                nouveau_membre = Membre(nom, telephone)
 
-            membres.append(membre)
+            membres.append(nouveau_membre)
 
     return membres
 
 
-
-# Cette fonction permet d'analyser une ligne de cotisation en faisant la véfication V1 à V4
-# et retourne le tuple (membre, mois, jour)
-
 def analyser_ligne(ligne, membres_par_nom):
-    
-    #Suppression des espaces au début et à la fin
-    champs = [champ.strip() for champ in ligne.strip().split(";")]
+    """Verifie une ligne de paiement et renvoie le membre, le mois et le jour."""
+    champs = []
+    morceaux = ligne.strip().split(";")
+    for morceau in morceaux:
+        champs.append(morceau.strip())
 
-    #V1 : La ligne doit contenir exactement 3 champs *********************************
     if len(champs) != 3:
-        raise LigneInvalideError()
+        raise LigneInvalideError("Trois champs attendus")
 
-    nom, date_str, montant_str = champs
-   
-    #V2 : Vérification du format de la date ******************************************
-    if not re.fullmatch(r"\d+-\d+-\d+", date_str):
-        raise DateInvalideError()
+    texte_date = champs[0]
+    nom = champs[1]
+    texte_montant = champs[2]
+
+    # La date attendue est composee de trois nombres separes par des tirets.
+    morceaux_date = texte_date.split("-")
 
     try:
-        annee, mois, jour = map(int, date_str.split("-"))
-        date_cotisation = date(annee, mois, jour)
+        if len(morceaux_date) != 3:
+            raise ValueError
 
-    except ValueError:
-        raise DateInvalideError()
+        for partie in morceaux_date:
+            if not partie.isdecimal():
+                raise ValueError
 
-    #La date doit être comprise entre le 1er janvier et le 30 juin 2026 inclus.
-    if not (date(2026, 1, 1) <= date_cotisation <= date(2026, 6, 30)):
-        raise DateInvalideError()
+        annee = int(morceaux_date[0])
+        mois = int(morceaux_date[1])
+        jour = int(morceaux_date[2])
 
-    #V3: Le nom doit être identique à celui d'un membre *****************************
+        # date(...) verifie aussi que le jour existe dans le mois indique.
+        date_valide = date(annee, mois, jour)
+
+        debut_periode = date(2026, 1, 1)
+        fin_periode = date(2026, 6, 30)
+        if not debut_periode <= date_valide <= fin_periode:
+            raise ValueError
+    except (ValueError, OverflowError):
+        raise DateInvalideError("Date incorrecte") from None
+
     if nom not in membres_par_nom:
-        raise MembreInconnuError()
+        raise MembreInconnuError("Membre inconnu")
+
+    try:
+        montant = int(texte_montant)
+        if montant != COTISATION:
+            raise ValueError
+    except ValueError:
+        raise MontantInvalideError("Montant incorrect") from None
 
     membre = membres_par_nom[nom]
+    return membre, mois, jour
 
-    #V4: Le montant doit être un nombre entier égal à 5000 *************************
-    if not re.fullmatch(r"[+-]?\d+", montant_str):
-       raise MontantInvalideError()
 
-    montant = int(montant_str)
-
-    if montant != 5000:
-        raise MontantInvalideError()
-
-    # Retour du tuple demandé
-    return (membre, mois, jour)
-    
-
-# Cette fonction enregistre chaque versement valide avec ajouter_paiement, 
-# et retourne la liste croissante des numéros des lignes rejetées
 def charger_cotisations(chemin, membres):
-    
+    """Ajoute les paiements valides et renvoie les numeros de lignes rejetees."""
+    membres_par_nom = {}
+    for membre in membres:
+        membres_par_nom[membre.nom] = membre
+
     lignes_rejetees = []
 
-    # Dictionnaire permettant de retrouver un membre à partir de son nom exact.
+    with open(chemin, encoding="utf-8") as fichier:
+        # On ignore la ligne qui contient les titres des colonnes.
+        next(fichier, None)
 
-    membres_par_nom = { membre.nom: membre for membre in membres }
-
-    # Ensemble des couples (nom du membre, mois) pour détecter les cotisations en double.
-
-    versements_enregistres = set()
-
-    with open(chemin, "r", encoding="utf-8", newline="") as fichier:
-
-        for numero, ligne in enumerate(fichier, start=1):
-
-            # L'en-tête est à la ligne 1
-            if numero == 1:
-                continue
-
-            # Ignorer les lignes vides ou contenant seulement des espaces.
+        # La premiere ligne de donnees porte le numero 2 dans le fichier.
+        for numero_ligne, ligne in enumerate(fichier, start=2):
             if not ligne.strip():
                 continue
 
             try:
-
-                # Validation V1 à V4
                 membre, mois, jour = analyser_ligne(ligne, membres_par_nom)
+                membre.ajouter_paiement(mois, jour)
+            except TontineError:
+                # Toutes les erreurs prevues invalident la ligne entiere.
+                lignes_rejetees.append(numero_ligne)
 
-                # V5 : Vérifier si le membre a déjà payé pour le même mois.
-
-                cle = (membre.nom, mois)
-
-                if cle in versements_enregistres:
-                    raise CotisationEnDoubleError()
-
-                # Enregistrement du paiement valide
-                membre.ajouter_paiement(membre, mois, jour)
-
-                # Mémoriser uniquement après un enregistrement réussi : le premier versement est conservé.
-                versements_enregistres.add(cle)
-
-            except (LigneInvalideError, DateInvalideError,MembreInconnuError,MontantInvalideError,CotisationEnDoubleError):
-                lignes_rejetees.append(numero)
-                
-            except (ValueError, TypeError, IndexError, KeyError):
-                # On rejette la ligne sans interrompre le traitement du fichier.
-                lignes_rejetees.append(numero)
-
-            except Exception:
-                # Toute autre erreur est également isolée de la ligne concernée.
-                lignes_rejetees.append(numero)
-
-    # Retourner les numéros de lignes rejetées
-    return sorted(lignes_rejetees)
+    return lignes_rejetees

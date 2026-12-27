@@ -92,6 +92,6 @@ def main():
             print(f"Erreur : {erreur}")
 
 
-# Cette condition lance le menu seulement si main1.py est execute directement.
+# Cette condition lance le menu seulement si main.py est execute directement.
 if __name__ == "__main__":
     main()
