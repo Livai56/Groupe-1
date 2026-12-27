@@ -1,7 +1,7 @@
 """Programme principal de la tontine"""
 
 from lecture import charger_membres, charger_cotisations
-from calculs import cagnotte, beneficiaire, dettes
+from calculs import cagnotte, beneficiaire, dettes , plus_grosse_dette
 
 
 def demander_mois():
@@ -44,6 +44,7 @@ def main():
         print("2. Cagnotte et beneficiaire d'un mois")
         print("3. Dettes a un mois donne")
         print("4. Lignes rejetees")
+        print("5. Plus grosses dettes d'un mois")
         print("0. Quitter")
 
         try:
@@ -56,6 +57,9 @@ def main():
             elif choix == "1":
                 for membre in membres:
                     print(membre.description())
+                    accord = input("Voulez-vous continuer a rechercher ? (o/n) : ").strip().lower()
+                    if accord != "o":
+                        return
 
             elif choix == "2":
                 mois = demander_mois()
@@ -64,6 +68,9 @@ def main():
                     nom_beneficiaire = beneficiaire(membres, mois)
                     print(f"Cagnotte : {montant_cagnotte} F")
                     print(f"Beneficiaire : {nom_beneficiaire}")
+                    accord = input("Voulez-vous continuer a rechercher ? (o/n) : ").strip().lower()
+                    if accord != "o":
+                        return
 
             elif choix == "3":
                 mois = demander_mois()
@@ -71,6 +78,9 @@ def main():
                     dettes_par_membre = dettes(membres, mois)
                     for nom, montant_dette in dettes_par_membre.items():
                         print(f"{nom} : {montant_dette} F")
+                        accord = input("Voulez-vous continuer a rechercher ? (o/n) : ").strip().lower()
+                        if accord != "o":
+                            return
 
             elif choix == "4":
                 if lignes_rejetees:
@@ -81,9 +91,21 @@ def main():
                 else:
                     texte_lignes = "aucune"
                 print("Lignes rejetees :", texte_lignes)
+                accord = input("Voulez-vous continuer a rechercher ? (o/n) : ").strip().lower()
+                if accord != "o":
+                    return
+
+            elif choix == "5":
+                mois = demander_mois()
+                if mois is not None:
+                    grosse_dette = plus_grosse_dette(membres, mois)
+                    print(f"Plus grosse dette : {grosse_dette} F")
+                    accord = input("Voulez-vous continuer a rechercher ? (o/n) : ").strip().lower()
+                    if accord != "o":
+                        return
 
             else:
-                print("Choix inconnu. Reessayez.")
+                print("Choix inconnu. Reessayez en saisissant un chiffre entre 0 et 5.")
 
         except (EOFError, KeyboardInterrupt):
             print("\nFin du programme.")
@@ -92,6 +114,6 @@ def main():
             print(f"Erreur : {erreur}")
 
 
-# Cette condition lance le menu seulement si main1.py est execute directement.
+# Cette condition lance le menu seulement si main.py est execute directement.
 if __name__ == "__main__":
     main()
