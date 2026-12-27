@@ -28,7 +28,7 @@ class Membre:
         return "membre"
     
     def description(self):
-        return f"self.nom self.telephone self.role()"
+        return f"{self.nom}, ({self.telephone}), {self.role()}"
 
     def nb_retards(self, dernier_mois):
         nombre= 0
