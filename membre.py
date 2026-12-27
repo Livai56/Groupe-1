@@ -39,7 +39,11 @@ class Membre:
 
     def penalite_par_retards(sef):
         return PENALITE
-    
+
+    def dette(self, dernier_mois):
+        impayes = len(self.mois_impayes(dernier_mois)) * COTISATION
+        penalites = self.nb_retards(dernier_mois) * self.penalite_par_retard()
+        return impayes + penalites
   
 class Responsable(Membre):
     def role(self):
