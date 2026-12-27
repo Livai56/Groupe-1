@@ -1,0 +1,4 @@
+lignes_rejetees:  5, 7, 11, 13, 14
+cagnotte_mois_3 : 10000 F
+beneficiaire_mois_3 : Fatimata Kaboré
+plus_grosse_dette_mois_6 :  ('Fatimata Kaboré', 25000) F
