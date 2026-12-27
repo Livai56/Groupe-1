@@ -50,7 +50,7 @@ def analyser_ligne(ligne, membres_par_nom):
     if len(champs) != 3:
         raise LigneInvalideError()
 
-    nom, date_str, montant_str = champs
+    date_str, nom, montant_str = champs
    
     #V2 : Vérification du format de la date ******************************************
     if not re.fullmatch(r"\d+-\d+-\d+", date_str):
@@ -125,7 +125,7 @@ def charger_cotisations(chemin, membres):
                     raise CotisationEnDoubleError()
 
                 # Enregistrement du paiement valide
-                membre.ajouter_paiement(membre, mois, jour)
+                membre.ajouter_paiement(mois, jour)
 
                 # Mémoriser uniquement après un enregistrement réussi : le premier versement est conservé.
                 versements_enregistres.add(cle)
@@ -133,13 +133,6 @@ def charger_cotisations(chemin, membres):
             except (LigneInvalideError, DateInvalideError,MembreInconnuError,MontantInvalideError,CotisationEnDoubleError):
                 lignes_rejetees.append(numero)
                 
-            except (ValueError, TypeError, IndexError, KeyError):
-                # On rejette la ligne sans interrompre le traitement du fichier.
-                lignes_rejetees.append(numero)
-
-            except Exception:
-                # Toute autre erreur est également isolée de la ligne concernée.
-                lignes_rejetees.append(numero)
 
     # Retourner les numéros de lignes rejetées
     return sorted(lignes_rejetees)
