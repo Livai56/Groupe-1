@@ -1,7 +1,8 @@
 # lecture.py
 import re
 from datetime import date
-from erreur import *
+from erreurs import *
+from membre import *
 
 # Cette fonction fait le chargement des membres et retorune la liste des membres dans l'ordre du fichier
 def charger_membres(chemin):
@@ -24,7 +25,7 @@ def charger_membres(chemin):
 
             nom = donnees[0]
             telephone = donnees[1]
-            
+            role = donnees[2]
 
             if role.lower() == "responsable":
                membre = Responsable(nom, telephone)
@@ -124,7 +125,7 @@ def charger_cotisations(chemin, membres):
                     raise CotisationEnDoubleError()
 
                 # Enregistrement du paiement valide
-                ajouter_paiement(membre, mois, jour)
+                membre.ajouter_paiement(membre, mois, jour)
 
                 # Mémoriser uniquement après un enregistrement réussi : le premier versement est conservé.
                 versements_enregistres.add(cle)
