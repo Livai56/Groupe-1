@@ -57,9 +57,9 @@ def main():
             elif choix == "1":
                 for membre in membres:
                     print(membre.description())
-                    accord = input("Voulez-vous continuer a rechercher ? (o/n) : ").strip().lower()
-                    if accord != "o":
-                        return
+                accord = input("Voulez-vous continuer a rechercher ? (o/n) : ").strip().lower()
+                if accord != "o":
+                    return
 
             elif choix == "2":
                 mois = demander_mois()
